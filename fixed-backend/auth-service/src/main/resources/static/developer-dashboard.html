@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSync Developer Dashboard</title>
+    <style>
+        :root {
+            --bg: #eff6f2;
+            --panel: #fbfffc;
+            --ink: #17312a;
+            --accent: #247a61;
+            --soft: #d8eee6;
+            --line: #bed8cf;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Trebuchet MS", "Segoe UI", sans-serif; background: radial-gradient(circle at top, #ffffff, #e6f1ec); color: var(--ink); }
+        .shell { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        .card { background: rgba(251,255,252,0.96); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: 0 12px 28px rgba(23,49,42,0.08); margin-bottom: 18px; }
+        .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .chart { display: flex; align-items: end; gap: 10px; min-height: 170px; }
+        .bar-wrap { flex: 1; text-align: center; }
+        .bar { background: linear-gradient(180deg, #247a61, #124536); border-radius: 12px 12px 0 0; min-height: 8px; }
+        input, textarea, button { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
+        textarea { min-height: 100px; resize: vertical; }
+        button { background: var(--accent); color: white; border: none; cursor: pointer; }
+        .subtle { color: #5b736a; font-size: 14px; }
+        .topbar { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .topbar a, .floating-btn {
+            text-decoration: none;
+            background: linear-gradient(135deg, #c74c28, #7a2410);
+            color: white;
+            font-weight: 700;
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            box-shadow: 0 14px 24px rgba(122, 36, 16, 0.24);
+        }
+        .floating-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="topbar">
+        <a href="/notification-center.html">Open Notifications</a>
+        <a href="/app-ui.html">Open UI Home</a>
+    </div>
+    <section class="card">
+        <h1>Developer workspace pulse</h1>
+        <p class="subtle">Track your projects, collaboration sessions, execution runs, and send direct notifications to teammates.</p>
+        <div class="grid">
+            <div>
+                <label>Gateway or auth base URL</label>
+                <input id="baseUrl" value="http://localhost:8091">
+            </div>
+            <div>
+                <label>Bearer token</label>
+                <input id="token" placeholder="Paste Bearer token">
+            </div>
+            <div style="display:flex;align-items:end;">
+                <button onclick="loadAnalytics()">Load my dashboard</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid" id="stats"></section>
+
+    <section class="card">
+        <h2>My activity trend</h2>
+        <div id="activity" class="chart"></div>
+    </section>
+
+    <section class="card">
+        <h2>Send teammate notification</h2>
+        <div class="grid">
+            <div>
+                <label>Recipient user ID</label>
+                <input id="recipientId" placeholder="2">
+            </div>
+            <div>
+                <label>Type</label>
+                <input id="notifyType" value="TEAM_UPDATE">
+            </div>
+        </div>
+        <label>Deep link</label>
+        <input id="notifyLink" placeholder="/projects/42">
+        <label>Message</label>
+        <textarea id="notifyMessage" placeholder="Please review the latest changes in project 42."></textarea>
+        <button onclick="sendNotification()">Send notification</button>
+        <p id="notifyStatus" class="subtle"></p>
+    </section>
+</div>
+<a class="floating-btn" href="/notification-center.html">Notification</a>
+
+<script>
+    const byId = (id) => document.getElementById(id);
+
+    async function api(path, options = {}) {
+        const baseUrl = byId("baseUrl").value.replace(/\/$/, "");
+        const token = byId("token").value.trim();
+        const response = await fetch(baseUrl + path, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {}),
+                ...(options.headers || {})
+            }
+        });
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+        return response.json();
+    }
+
+    function renderStats(data) {
+        const stats = [
+            ["Owned projects", data.projectAnalytics.ownedProjects],
+            ["Team projects", data.projectAnalytics.memberProjects],
+            ["Collab sessions", data.collabAnalytics.sessionsJoined],
+            ["Runs", data.executionAnalytics.totalRuns],
+            ["Successful runs", data.executionAnalytics.successfulRuns],
+            ["Payments", data.executionAnalytics.totalSpent],
+            ["Contribution score", data.totalContributionScore]
+        ];
+        byId("stats").innerHTML = stats.map(([label, value]) => `
+            <div class="card"><div class="subtle">${label}</div><strong style="font-size:28px;display:block;margin-top:8px;">${value ?? 0}</strong></div>
+        `).join("");
+    }
+
+    function renderActivity(points) {
+        const max = Math.max(...points.map(point => point.value), 1);
+        byId("activity").innerHTML = points.map(point => `
+            <div class="bar-wrap">
+                <div class="bar" style="height:${Math.max((point.value / max) * 140, 8)}px"></div>
+                <div class="subtle">${point.label}</div>
+                <strong>${point.value}</strong>
+            </div>
+        `).join("");
+    }
+
+    async function loadAnalytics() {
+        try {
+            const data = await api("/api/auth/me/analytics");
+            renderStats(data);
+            renderActivity(data.executionAnalytics.activity || []);
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function sendNotification() {
+        try {
+            const payload = {
+                recipientId: Number(byId("recipientId").value),
+                type: byId("notifyType").value,
+                message: byId("notifyMessage").value,
+                deepLinkUrl: byId("notifyLink").value
+            };
+            await api("/api/notifications", { method: "POST", body: JSON.stringify(payload) });
+            byId("notifyStatus").textContent = "Notification sent successfully.";
+        } catch (error) {
+            byId("notifyStatus").textContent = error.message;
+        }
+    }
+</script>
+</body>
+</html>

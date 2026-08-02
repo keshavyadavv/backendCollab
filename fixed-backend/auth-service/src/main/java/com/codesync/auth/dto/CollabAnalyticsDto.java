@@ -1,0 +1,21 @@
+package com.codesync.auth.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CollabAnalyticsDto {
+    private Integer userId;
+    private long sessionsOwned;
+    private long sessionsJoined;
+    private long activeSessions;
+    private long contributionScore;
+    private List<MetricPointDto> activity;
+}

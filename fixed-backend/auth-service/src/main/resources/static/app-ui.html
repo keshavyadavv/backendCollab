@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSync UI</title>
+    <style>
+        :root {
+            --bg1: #fff5e8;
+            --bg2: #e7f4ef;
+            --ink: #1d2a30;
+            --accent: #d4552d;
+            --accent2: #1f7a5c;
+            --accent3: #334f75;
+            --panel: rgba(255,255,255,0.92);
+            --line: #d8d2c7;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            min-height: 100vh;
+        }
+        .shell { max-width: 1100px; margin: 0 auto; padding: 28px; }
+        .hero, .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 18px 50px rgba(29, 42, 48, 0.10);
+        }
+        h1 { font-size: 44px; margin: 0 0 8px; }
+        .subtle { color: #5f6d74; font-size: 18px; }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+        }
+        .cta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            font-size: 24px;
+            border-radius: 22px;
+            box-shadow: 0 16px 30px rgba(0,0,0,0.12);
+        }
+        .notification { background: linear-gradient(135deg, var(--accent), #8f2e16); }
+        .developer { background: linear-gradient(135deg, var(--accent2), #0f4a37); }
+        .admin { background: linear-gradient(135deg, var(--accent3), #1f3048); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+        ul { margin: 12px 0 0; padding-left: 18px; line-height: 1.7; }
+        @media (max-width: 800px) {
+            .row { grid-template-columns: 1fr; }
+            h1 { font-size: 34px; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <section class="hero">
+        <h1>Visible UI Buttons</h1>
+        <p class="subtle">This page gives you large, easy-to-see frontend buttons for notifications, developer view, and admin view.</p>
+        <div class="button-grid">
+            <a class="cta notification" href="/notification-center.html">Notification Button</a>
+            <a class="cta developer" href="/developer-dashboard.html">Developer Dashboard</a>
+            <a class="cta admin" href="/admin-dashboard.html">Admin Dashboard</a>
+        </div>
+    </section>
+    <section class="row">
+        <div class="card">
+            <h2>Open these pages</h2>
+            <ul>
+                <li>http://localhost:8280/app-ui.html</li>
+                <li>http://localhost:8280/notification-center.html</li>
+                <li>http://localhost:8280/developer-dashboard.html</li>
+                <li>http://localhost:8280/admin-dashboard.html</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h2>What is visible</h2>
+            <ul>
+                <li>Big notification button</li>
+                <li>Big developer dashboard button</li>
+                <li>Big admin dashboard button</li>
+                <li>Direct links to the new frontend pages</li>
+            </ul>
+        </div>
+    </section>
+</div>
+</body>
+</html>

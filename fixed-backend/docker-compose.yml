@@ -1,0 +1,386 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-keshav}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - codecollab-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD:-keshav}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6380:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - codecollab-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  serviceregistry:
+    build:
+      context: ./serviceregistry
+      dockerfile: Dockerfile
+    container_name: serviceregistry
+    ports:
+      - "8761:8760"
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: 8760
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8290:8290"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8290
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: user
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      JWT_SECRET: ${JWT_SECRET}
+      JWTSCRET: ${JWTSCRET:-${JWT_SECRET}}
+      FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:5173}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
+      ADMIN_BOOTSTRAP_USERNAME: ${ADMIN_BOOTSTRAP_USERNAME:-}
+      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
+      SUPER_ADMIN_USERNAME: ${SUPER_ADMIN_USERNAME:-keshav}
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  project-service:
+    build:
+      context: ./project-service
+      dockerfile: Dockerfile
+    container_name: project-service
+    ports:
+      - "8962:8962"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8962
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: project
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      AUTH_SERVICE_URL: http://auth-service:8290
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  editor-service:
+    build:
+      context: ./editor-service
+      dockerfile: Dockerfile
+    container_name: editor-service
+    ports:
+      - "8483:8483"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      project-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8483
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: codefile
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      PROJECT_SERVICE_URL: http://project-service:8962
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      auth-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8088
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: notification_db
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      AUTH_SERVICE_URL: http://auth-service:8290
+      JWT_SECRET: ${JWT_SECRET}
+      JWTSCRET: ${JWTSCRET:-${JWT_SECRET}}
+      FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:5173}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  collab-service:
+    build:
+      context: ./collab-service
+      dockerfile: Dockerfile
+    container_name: collab-service
+    ports:
+      - "8084:8084"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      editor-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8084
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: collab_service_db
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      AUTH_SERVICE_URL: http://auth-service:8290
+      EDITOR_SERVICE_URL: http://editor-service:8483
+      NOTIFICATION_SERVICE_URL: http://notification-service:8088
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  versionservice:
+    build:
+      context: ./versionservice
+      dockerfile: Dockerfile
+    container_name: versionservice
+    ports:
+      - "8985:8985"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      project-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8985
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: version_service_db
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      PROJECT_SERVICE_URL: http://project-service:8962
+      NOTIFICATION_SERVICE_URL: http://notification-service:8088
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  executionservice:
+    build:
+      context: ./executionservice
+      dockerfile: Dockerfile
+    container_name: executionservice
+    ports:
+      - "7086:7086"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      project-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 7086
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: executiondb
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      PROJECT_SERVICE_URL: http://project-service:8962
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_TIMEOUT: ${REDIS_TIMEOUT:-2s}
+      EXECUTION_CACHE_ENABLED: ${EXECUTION_CACHE_ENABLED:-true}
+      EXECUTION_CACHE_TTL: ${EXECUTION_CACHE_TTL:-24h}
+      INITIAL_RUNS: ${INITIAL_RUNS:-50}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_BASE_URL: ${RAZORPAY_BASE_URL:-https://api.razorpay.com}
+      RAZORPAY_CURRENCY: ${RAZORPAY_CURRENCY:-INR}
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  comment-service:
+    build:
+      context: ./comment-service
+      dockerfile: Dockerfile
+    container_name: comment-service
+    ports:
+      - "8087:8087"
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      serviceregistry:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      project-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8087
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: comment_service_db
+      MYSQL_USER: ${MYSQL_USER:-root}
+      MYSQLPASS: ${MYSQLPASS:-keshav}
+      AUTH_SERVICE_URL: http://auth-service:8290
+      PROJECT_SERVICE_URL: http://project-service:8962
+      NOTIFICATION_SERVICE_URL: http://notification-service:8088
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8091:8091"
+    env_file:
+      - .env
+    depends_on:
+      serviceregistry:
+        condition: service_started
+      auth-service:
+        condition: service_started
+      project-service:
+        condition: service_started
+      editor-service:
+        condition: service_started
+      collab-service:
+        condition: service_started
+      versionservice:
+        condition: service_started
+      executionservice:
+        condition: service_started
+      comment-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8091
+      AUTH_SERVICE_URI: http://auth-service:8290
+      PROJECT_SERVICE_URI: http://project-service:8962
+      EDITOR_SERVICE_URI: http://editor-service:8483
+      COLLAB_SERVICE_URI: http://collab-service:8084
+      VERSION_SERVICE_URI: http://versionservice:8985
+      EXECUTION_SERVICE_URI: http://executionservice:7086
+      COMMENT_SERVICE_URI: http://comment-service:8087
+      NOTIFICATION_SERVICE_URI: http://notification-service:8088
+      JWT_SECRET: ${JWT_SECRET}
+      JWTSCRET: ${JWTSCRET:-${JWT_SECRET}}
+      EUREKA_DEFAULT_ZONE: http://serviceregistry:8760/eureka/
+      APP_CORS_ALLOWED_ORIGIN_PATTERNS: ${API_GATEWAY_CORS_ORIGINS:-http://127.0.0.1:5173,http://localhost:5173}
+    networks:
+      - codecollab-network
+    restart: unless-stopped
+
+networks:
+  codecollab-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:

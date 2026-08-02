@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSync Project Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#ff7a90',
+        primaryTextColor: '#101828',
+        primaryBorderColor: '#f97066',
+        lineColor: '#7f56d9',
+        secondaryColor: '#eef2ff',
+        tertiaryColor: '#f8fafc',
+        fontFamily: 'Manrope, sans-serif',
+        clusterBkg: '#f8fafc',
+        clusterBorder: '#d0d5dd'
+      }
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #101828;
+      --surface-soft: #182230;
+      --surface-card: #ffffff;
+      --text: #101828;
+      --text-soft: #475467;
+      --text-inverse: #f8fafc;
+      --text-inverse-soft: #cbd5e1;
+      --accent: #f97066;
+      --accent-2: #7f56d9;
+      --accent-3: #36bffa;
+      --accent-4: #12b76a;
+      --line: #d0d5dd;
+      --shadow: 0 24px 48px rgba(16, 24, 40, 0.12);
+      --sidebar-width: 310px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Manrope', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(127, 86, 217, 0.14), transparent 24rem),
+        radial-gradient(circle at top right, rgba(54, 191, 250, 0.12), transparent 20rem),
+        linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ffffff 100%);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background:
+        linear-gradient(180deg, rgba(249, 112, 102, 0.12), transparent 12rem),
+        linear-gradient(180deg, #08111f 0%, #101828 58%, #0f1728 100%);
+      color: var(--text-inverse);
+      padding: 28px 24px 36px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #ffd1cc;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .brand p {
+      margin: 10px 0 0;
+      color: var(--text-inverse-soft);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .nav-group {
+      margin-top: 22px;
+    }
+
+    .nav-group h2 {
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      color: #fda29b;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .nav-group a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-inverse);
+      padding: 11px 12px;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      transition: 0.2s ease;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-group a:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-left-color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    .nav-icon {
+      width: 22px;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 32px 34px 60px;
+    }
+
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(127, 86, 217, 0.12), rgba(249, 112, 102, 0.12)),
+        #ffffff;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      padding: 32px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+    }
+
+    .hero h2 {
+      margin: 0 0 14px;
+      font-size: 2.35rem;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .hero-stat .label {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .hero-stat .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    section {
+      background: var(--surface-card);
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+
+    section h3 {
+      margin: 0 0 10px;
+      font-size: 1.5rem;
+    }
+
+    section .section-note {
+      margin: 0 0 20px;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-card {
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+    }
+
+    .mini-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .mini-card p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.6;
+      font-size: 0.93rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+
+    thead {
+      background: #0f1728;
+      color: var(--text-inverse);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge.api { background: #fee4e2; color: #b42318; }
+    .badge.ws { background: #e0f2fe; color: #026aa2; }
+    .badge.db { background: #ecfdf3; color: #027a48; }
+    .badge.core { background: #f3e8ff; color: #7a2bc0; }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-soft);
+      line-height: 1.75;
+    }
+
+    .diagram-shell {
+      padding: 14px;
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      overflow-x: auto;
+    }
+
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .api-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .endpoint-card {
+      border: 1px solid rgba(16, 24, 40, 0.08);
+      border-radius: 18px;
+      padding: 18px;
+      background: #fcfcfd;
+    }
+
+    .endpoint-card h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .endpoint-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #fff6f5;
+      color: #7a271a;
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+      }
+
+      .content {
+        padding: 18px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        padding: 0;
+      }
+
+      section, .hero {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">🚀 Product Documentation</div>
+        <h1>CodeSync</h1>
+        <p>Distributed code collaboration platform with project management, real-time editing, execution, notifications, and admin governance.</p>
+      </div>
+
+      <div class="nav-group">
+        <h2>Overview</h2>
+        <a href="#synopsis"><span class="nav-icon">📘</span>Project Synopsis</a>
+        <a href="#stack"><span class="nav-icon">🧰</span>Technology Stack</a>
+        <a href="#microservices"><span class="nav-icon">🧩</span>Microservices Table</a>
+      </div>
+
+      <div class="nav-group">
+        <h2>Diagrams</h2>
+        <a href="#architecture"><span class="nav-icon">🏗️</span>System Architecture</a>
+        <a href="#erd"><span class="nav-icon">🗃️</span>Entity Relationship (ERD)</a>
+        <a href="#sequence"><span class="nav-icon">🔁</span>Sequence Diagrams</a>
+        <a href="#usecase"><span class="nav-icon">👥</span>Use Case Diagram</a>
+        <a href="#component"><span class="nav-icon">🧱</span>Component Diagram</a>
+        <a href="#deployment"><span class="nav-icon">☁️</span>Deployment Diagram</a>
+      </div>
+
+      <div class="nav-group">
+        <h2>Reference</h2>
+        <a href="#apis"><span class="nav-icon">🌐</span>API Highlights</a>
+        <a href="#schemas"><span class="nav-icon">🧾</span>Database Schemas</a>
+        <a href="#nfr"><span class="nav-icon">⚡</span>Non-Functional Req.</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="hero">
+        <div>
+          <h2>CodeSync Collaboration Platform Documentation</h2>
+          <p>
+            CodeSync is a microservices-based developer collaboration system that combines public project discovery,
+            secure developer onboarding, admin oversight, real-time code editing, version snapshots, threaded review
+            comments, code execution with quotas, and notification broadcasting in a single workflow.
+          </p>
+        </div>
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <span class="label">Backend Services</span>
+            <span class="value">9 + Gateway</span>
+          </div>
+          <div class="hero-stat">
+            <span class="label">Data Stores</span>
+            <span class="value">MySQL + Redis</span>
+          </div>
+          <div class="hero-stat">
+            <span class="label">Frontend</span>
+            <span class="value">React + Vite</span>
+          </div>
+          <div class="hero-stat">
+            <span class="label">Deployment</span>
+            <span class="value">AWS + Vercel</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="synopsis">
+        <h3>Project Synopsis</h3>
+        <p class="section-note">
+          The platform is designed for collaborative software development. Guests can browse public projects, developers can
+          register and manage projects, teams can work together through collaborative editing sessions, and administrators can
+          monitor users, promote developers, block misuse, and broadcast platform-level notifications.
+        </p>
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4>Public Discovery</h4>
+            <p>Visitors can explore public projects, inspect files, and understand platform activity before creating an account.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Developer Workspace</h4>
+            <p>Authenticated developers create projects, manage source trees, run code, store snapshots, and collaborate in real time.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Admin Oversight</h4>
+            <p>Admins access role management, user analytics, broadcast messaging, and moderation actions through protected admin flows.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Execution & Monetization</h4>
+            <p>Code execution tracks quota consumption, supports guest runs, and includes a payment integration path for additional credits.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack">
+        <h3>Technology Stack</h3>
+        <p class="section-note">The project uses a service-oriented backend, a modern React frontend, and containerized deployment for consistent runtime behavior.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Technology</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Frontend</td>
+              <td>React 19, Vite, React Router, Axios, Monaco Editor, STOMP, SockJS</td>
+              <td>Builds the UI, routing, API integration, editor experience, and WebSocket messaging.</td>
+            </tr>
+            <tr>
+              <td>API Gateway</td>
+              <td>Spring Cloud Gateway, Spring Security, JWT</td>
+              <td>Central entry point for route forwarding, token validation, and cross-service security.</td>
+            </tr>
+            <tr>
+              <td>Backend Services</td>
+              <td>Spring Boot, Spring Data JPA, Spring Security, WebSocket/STOMP, OpenFeign</td>
+              <td>Implements domain-specific business logic across auth, project, editor, collab, versioning, execution, comments, and notifications.</td>
+            </tr>
+            <tr>
+              <td>Persistence</td>
+              <td>MySQL, Redis</td>
+              <td>Stores transactional service data and execution/cache state.</td>
+            </tr>
+            <tr>
+              <td>DevOps</td>
+              <td>Docker Compose, AWS EC2, AWS RDS, Vercel</td>
+              <td>Runs services locally and in production with cloud-hosted database and hosted frontend delivery.</td>
+            </tr>
+            <tr>
+              <td>Authentication</td>
+              <td>JWT, OAuth2 (Google/GitHub), BCrypt</td>
+              <td>Supports local login, admin login, token auth, password reset, and social sign-in.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="microservices">
+        <h3>Microservices Table</h3>
+        <p class="section-note">The platform splits responsibilities by bounded capability. Each service owns its own data model and exposes dedicated endpoints through the API gateway.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Port</th>
+              <th>Database</th>
+              <th>Responsibilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>serviceregistry</strong></td>
+              <td>8761</td>
+              <td>-</td>
+              <td>Service discovery with Eureka.</td>
+            </tr>
+            <tr>
+              <td><strong>api-gateway</strong></td>
+              <td>8091</td>
+              <td>-</td>
+              <td>Single ingress, route forwarding, JWT propagation, CORS control.</td>
+            </tr>
+            <tr>
+              <td><strong>auth-service</strong></td>
+              <td>8290</td>
+              <td><span class="badge db">user</span></td>
+              <td>User registration, developer login, admin login, JWT issuance, OAuth, password reset, profile management.</td>
+            </tr>
+            <tr>
+              <td><strong>project-service</strong></td>
+              <td>8962</td>
+              <td><span class="badge db">project</span></td>
+              <td>Project creation, search, visibility, ownership, archiving, starring, forking.</td>
+            </tr>
+            <tr>
+              <td><strong>editor-service</strong></td>
+              <td>8483</td>
+              <td><span class="badge db">codefile</span></td>
+              <td>Code file CRUD, file tree management, rename/move/delete/restore, public file access.</td>
+            </tr>
+            <tr>
+              <td><strong>collab-service</strong></td>
+              <td>8084</td>
+              <td><span class="badge db">collab_service_db</span></td>
+              <td>Live collaboration sessions, participant tracking, cursor updates, file locking, invite/join/leave/end flows.</td>
+            </tr>
+            <tr>
+              <td><strong>versionservice</strong></td>
+              <td>8985</td>
+              <td><span class="badge db">version_service_db</span></td>
+              <td>Snapshots, version history, restore, diff, branch-based versioning, tagging.</td>
+            </tr>
+            <tr>
+              <td><strong>executionservice</strong></td>
+              <td>7086</td>
+              <td><span class="badge db">executiondb</span> <span class="badge core">Redis</span></td>
+              <td>Code execution jobs, guest runs, result tracking, quotas, payments, execution analytics.</td>
+            </tr>
+            <tr>
+              <td><strong>comment-service</strong></td>
+              <td>8087</td>
+              <td><span class="badge db">comment_service_db</span></td>
+              <td>Threaded code review comments, replies, resolution flow, project/file comment retrieval.</td>
+            </tr>
+            <tr>
+              <td><strong>notification-service</strong></td>
+              <td>8088</td>
+              <td><span class="badge db">notification_db</span></td>
+              <td>Personal notifications, admin broadcasts, unread counts, read state, deep-link delivery.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="architecture">
+        <h3>System Architecture</h3>
+        <p class="section-note">The frontend talks to the gateway for API traffic, while collaboration uses dedicated WebSocket flows. Services collaborate through HTTP and service discovery.</p>
+        <div class="diagram-shell">
+          <pre class="mermaid">
+flowchart LR
+    Guest["Guest / Developer / Admin"]
+    Frontend["React + Vite Frontend<br/>Vercel"]
+    Gateway["API Gateway<br/>Spring Cloud Gateway"]
+    Eureka["Service Registry<br/>Eureka"]
+    Auth["Auth Service"]
+    Project["Project Service"]
+    Editor["Editor Service"]
+    Collab["Collab Service"]
+    Version["Version Service"]
+    Execute["Execution Service"]
+    Comment["Comment Service"]
+    Notify["Notification Service"]
+    MySQL["MySQL Databases<br/>service-owned schemas"]
+    Redis["Redis Cache"]
+    Docker["Docker Engine<br/>for code execution"]
+    OAuth["Google / GitHub OAuth"]
+    Mail["SMTP / Email"]
+    Payment["Razorpay"]
+
+    Guest --> Frontend
+    Frontend --> Gateway
+    Frontend -. STOMP / SockJS .-> Collab
+    Frontend -. Notifications .-> Gateway
+
+    Gateway --> Auth
+    Gateway --> Project
+    Gateway --> Editor
+    Gateway --> Collab
+    Gateway --> Version
+    Gateway --> Execute
+    Gateway --> Comment
+    Gateway --> Notify
+
+    Auth --> OAuth
+    Auth --> Mail
+    Execute --> Payment
+    Execute --> Docker
+    Execute --> Redis
+
+    Auth --> MySQL
+    Project --> MySQL
+    Editor --> MySQL
+    Collab --> MySQL
+    Version --> MySQL
+    Execute --> MySQL
+    Comment --> MySQL
+    Notify --> MySQL
+
+    Gateway --- Eureka
+    Auth --- Eureka
+    Project --- Eureka
+    Editor --- Eureka
+    Collab --- Eureka
+    Version --- Eureka
+    Execute --- Eureka
+    Comment --- Eureka
+    Notify --- Eureka
+          </pre>
+        </div>
+      </section>
+
+      <section id="erd">
+        <h3>Entity Relationship Diagram (ERD)</h3>
+        <p class="section-note">The domain is spread across service databases. Cross-service links are mostly logical references through IDs rather than direct foreign keys.</p>
+        <div class="diagram-shell">
+          <pre class="mermaid">
+erDiagram
+    USER {
+      int user_id PK
+      string user_name
+      string email
+      string password_hash
+      string full_name
+      string role
+      boolean is_active
+      string provider
+      datetime create_at
+    }
+
+    ADMIN {
+      int admin_id PK
+      string username
+      string password_hash
+      string role
+    }
+
+    PROJECT {
+      int project_id PK
+      int owner_id
+      string name
+      string language
+      string visibility
+      boolean is_archived
+      int star_count
+      int fork_count
+    }
+
+    CODE_FILE {
+      int file_id PK
+      int project_id
+      int created_by_id
+      int last_edited_by
+      string name
+      string path
+      string language
+      text content
+      boolean is_deleted
+    }
+
+    SNAPSHOT {
+      int snapshot_id PK
+      int project_id
+      int file_id
+      int user_id
+      int parent_snapshot_id
+      string branch_name
+      string tag
+      string hash
+    }
+
+    COLLAB_SESSION {
+      string session_id PK
+      int project_id
+      int file_id
+      int owner_id
+      string status
+      int active_editor_user_id
+    }
+
+    PARTICIPANT {
+      long participant_id PK
+      string session_id
+      int user_id
+      string role
+      int cursor_line
+      int cursor_col
+      string color
+    }
+
+    EXECUTION_JOB {
+      string job_id PK
+      int project_id
+      int file_id
+      int user_id
+      string actor_type
+      string language
+      string status
+      int exit_code
+      long execution_time_ms
+    }
+
+    CODE_REVIEW_COMMENT {
+      long comment_id PK
+      int project_id
+      int file_id
+      int author_id
+      long parent_comment_id
+      int line_number
+      boolean resolved
+      boolean deleted
+    }
+
+    NOTIFICATION {
+      long notification_id PK
+      int actor_id
+      int recipient_id
+      string type
+      string title
+      string related_id
+      string deep_link_url
+      boolean is_read
+    }
+
+    DEVELOPER_APPLICATION_RECEIVED {
+      int id PK
+      string name
+      string email
+      string company_name
+      string status
+    }
+
+    USER ||--o{ PROJECT : owns
+    PROJECT ||--o{ CODE_FILE : contains
+    CODE_FILE ||--o{ SNAPSHOT : versioned_as
+    PROJECT ||--o{ SNAPSHOT : groups
+    PROJECT ||--o{ COLLAB_SESSION : opens
+    COLLAB_SESSION ||--o{ PARTICIPANT : has
+    USER ||--o{ PARTICIPANT : joins
+    PROJECT ||--o{ EXECUTION_JOB : runs
+    CODE_FILE ||--o{ EXECUTION_JOB : executes
+    PROJECT ||--o{ CODE_REVIEW_COMMENT : reviews
+    CODE_FILE ||--o{ CODE_REVIEW_COMMENT : annotates
+    USER ||--o{ NOTIFICATION : receives
+          </pre>
+        </div>
+      </section>
+
+      <section id="sequence">
+        <h3>Sequence Diagrams</h3>
+        <p class="section-note">The two most important cross-service flows are authentication into the platform and collaborative coding with execution and notification side effects.</p>
+        <div class="diagram-grid">
+          <div class="diagram-shell">
+            <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Developer
+    participant UI as Frontend
+    participant GW as API Gateway
+    participant AUTH as Auth Service
+    participant PROJ as Project Service
+
+    Developer->>UI: Submit login form
+    UI->>GW: POST /api/auth/login
+    GW->>AUTH: Forward login request
+    AUTH->>AUTH: Validate credentials + generate JWT
+    AUTH-->>GW: token + user profile
+    GW-->>UI: 200 OK
+    UI->>GW: GET /api/project/owner/{userId}
+    GW->>PROJ: Fetch owned projects
+    PROJ-->>GW: Project list
+    GW-->>UI: Dashboard data
+            </pre>
+          </div>
+
+          <div class="diagram-shell">
+            <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor DeveloperA
+    actor DeveloperB
+    participant UI as Frontend
+    participant GW as API Gateway
+    participant COL as Collab Service
+    participant ED as Editor Service
+    participant VER as Version Service
+    participant EXE as Execution Service
+    participant NOTI as Notification Service
+
+    DeveloperA->>UI: Start collaboration session
+    UI->>GW: POST /api/sessions
+    GW->>COL: Create session
+    COL-->>GW: sessionId
+    GW-->>UI: session metadata
+
+    DeveloperB->>UI: Join session
+    UI->>GW: POST /api/sessions/{id}/join
+    GW->>COL: Add participant
+    COL-->>UI: STOMP participant joined
+
+    DeveloperA->>UI: Edit file content
+    UI->>GW: PUT /api/files/{id}/content
+    GW->>ED: Save content
+    ED-->>GW: updated file
+    GW-->>UI: 200 OK
+    UI-->>COL: WebSocket cursor/content event
+    COL-->>DeveloperB: Live collaboration update
+
+    DeveloperA->>UI: Create snapshot
+    UI->>GW: POST /api/versions/snapshot
+    GW->>VER: Persist snapshot
+    VER-->>GW: snapshot created
+    GW-->>UI: Snapshot metadata
+
+    DeveloperA->>UI: Run code
+    UI->>GW: POST /api/executions/run
+    GW->>EXE: Execute source
+    EXE->>EXE: Launch container + collect output
+    EXE-->>GW: stdout / stderr / status
+    GW-->>UI: Run result
+    EXE->>NOTI: Notify user when needed
+            </pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="usecase">
+        <h3>Use Case Diagram</h3>
+        <p class="section-note">The system serves three primary actor types: guest, developer, and administrator.</p>
+        <div class="diagram-shell">
+          <pre class="mermaid">
+flowchart TB
+    Guest["Guest"]
+    Developer["Developer"]
+    Admin["Admin / Super Admin"]
+
+    UC1["Browse public projects"]
+    UC2["Register / Login"]
+    UC3["Manage profile"]
+    UC4["Create and manage projects"]
+    UC5["Manage files and folders"]
+    UC6["Collaborate in live sessions"]
+    UC7["Run code and track credits"]
+    UC8["Create snapshots and branches"]
+    UC9["Review and resolve comments"]
+    UC10["View notifications"]
+    UC11["Broadcast notifications"]
+    UC12["Manage users and roles"]
+    UC13["Review analytics dashboard"]
+
+    Guest --> UC1
+    Guest --> UC2
+
+    Developer --> UC2
+    Developer --> UC3
+    Developer --> UC4
+    Developer --> UC5
+    Developer --> UC6
+    Developer --> UC7
+    Developer --> UC8
+    Developer --> UC9
+    Developer --> UC10
+
+    Admin --> UC2
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
+          </pre>
+        </div>
+      </section>
+
+      <section id="component">
+        <h3>Component Diagram</h3>
+        <p class="section-note">This view focuses on how modules collaborate rather than where they are deployed.</p>
+        <div class="diagram-shell">
+          <pre class="mermaid">
+flowchart TD
+    FE["Frontend UI Layer"]
+    API["API Integration Layer"]
+    AUTHC["Authentication Context"]
+    EDIT["Monaco Editor Module"]
+    COLLABUI["Collaboration UI"]
+    NOTIUI["Notification UI"]
+
+    GW["Gateway"]
+    AUTH["Auth Module"]
+    PROJ["Project Module"]
+    FILE["File Module"]
+    COL["Collaboration Module"]
+    VER["Version Module"]
+    EXEC["Execution Module"]
+    COMM["Comment Module"]
+    NOTI["Notification Module"]
+
+    FE --> API
+    FE --> AUTHC
+    FE --> EDIT
+    FE --> COLLABUI
+    FE --> NOTIUI
+
+    API --> GW
+    GW --> AUTH
+    GW --> PROJ
+    GW --> FILE
+    GW --> COL
+    GW --> VER
+    GW --> EXEC
+    GW --> COMM
+    GW --> NOTI
+
+    COLLABUI -. realtime .-> COL
+    EDIT --> FILE
+    EDIT --> VER
+    EDIT --> EXEC
+    EDIT --> COMM
+    AUTHC --> AUTH
+          </pre>
+        </div>
+      </section>
+
+      <section id="deployment">
+        <h3>Deployment Diagram</h3>
+        <p class="section-note">The current deployment pattern uses Vercel for frontend hosting and AWS for the backend runtime and managed MySQL instance.</p>
+        <div class="diagram-shell">
+          <pre class="mermaid">
+flowchart LR
+    Browser["User Browser"]
+    Vercel["Vercel<br/>React static app"]
+    EC2["AWS EC2<br/>Docker Compose runtime"]
+    RDS["AWS RDS MySQL"]
+    Redis["Redis container"]
+    Docker["Docker daemon<br/>executionservice runner"]
+
+    subgraph EC2Stack["EC2 Service Stack"]
+      Gateway["API Gateway :8091"]
+      Eureka["Service Registry :8761"]
+      Auth["Auth :8290"]
+      Project["Project :8962"]
+      Editor["Editor :8483"]
+      Collab["Collab :8084"]
+      Version["Version :8985"]
+      Execute["Execution :7086"]
+      Comment["Comment :8087"]
+      Notify["Notification :8088"]
+    end
+
+    Browser --> Vercel
+    Vercel --> Gateway
+    Browser -. WebSocket / Collab .-> Collab
+
+    Gateway --> Auth
+    Gateway --> Project
+    Gateway --> Editor
+    Gateway --> Collab
+    Gateway --> Version
+    Gateway --> Execute
+    Gateway --> Comment
+    Gateway --> Notify
+
+    Auth --> RDS
+    Project --> RDS
+    Editor --> RDS
+    Collab --> RDS
+    Version --> RDS
+    Execute --> RDS
+    Comment --> RDS
+    Notify --> RDS
+
+    Execute --> Redis
+    Execute --> Docker
+    Gateway --- Eureka
+    Auth --- Eureka
+    Project --- Eureka
+    Editor --- Eureka
+    Collab --- Eureka
+    Version --- Eureka
+    Execute --- Eureka
+    Comment --- Eureka
+    Notify --- Eureka
+          </pre>
+        </div>
+      </section>
+
+      <section id="apis">
+        <h3>API Highlights</h3>
+        <p class="section-note">The following endpoint groups define the platform’s user-facing capability surface through the gateway.</p>
+        <div class="api-columns">
+          <div class="endpoint-card">
+            <h4>Authentication</h4>
+            <ul>
+              <li><code>POST /api/auth/register</code></li>
+              <li><code>POST /api/auth/login</code></li>
+              <li><code>POST /api/admin/login</code></li>
+              <li><code>POST /api/auth/forgot-password</code></li>
+              <li><code>POST /api/auth/reset-password</code></li>
+            </ul>
+          </div>
+          <div class="endpoint-card">
+            <h4>Projects & Files</h4>
+            <ul>
+              <li><code>POST /api/project</code></li>
+              <li><code>GET /api/project/public</code></li>
+              <li><code>GET /api/files/project/{projectId}</code></li>
+              <li><code>PUT /api/files/{id}/content</code></li>
+              <li><code>GET /api/files/project/{projectId}/tree</code></li>
+            </ul>
+          </div>
+          <div class="endpoint-card">
+            <h4>Collaboration & Versioning</h4>
+            <ul>
+              <li><code>POST /api/sessions</code></li>
+              <li><code>POST /api/sessions/{id}/join</code></li>
+              <li><code>POST /api/versions/snapshot</code></li>
+              <li><code>GET /api/versions/file/{fileId}/history</code></li>
+              <li><code>POST /api/versions/snapshot/{id}/restore</code></li>
+            </ul>
+          </div>
+          <div class="endpoint-card">
+            <h4>Execution, Comments, Notifications</h4>
+            <ul>
+              <li><code>POST /api/executions/run</code></li>
+              <li><code>POST /api/comments</code></li>
+              <li><code>GET /api/comments/file/{fileId}</code></li>
+              <li><code>POST /api/notifications/broadcast</code></li>
+              <li><code>PUT /api/notifications/{id}/read</code></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="schemas">
+        <h3>Database Schemas</h3>
+        <p class="section-note">Each service follows database-per-service ownership. Cross-service consistency is maintained with identifiers and HTTP/API communication rather than shared persistence models.</p>
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4><span class="badge db">user</span> Auth Schema</h4>
+            <p>Stores <code>user</code>, <code>admin</code>, developer applications, and password reset tokens.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">project</span> Project Schema</h4>
+            <p>Stores project metadata including ownership, visibility, star count, and archive state.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">codefile</span> Editor Schema</h4>
+            <p>Stores file tree metadata and the latest persisted source content for each project.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">collab_service_db</span> Collab Schema</h4>
+            <p>Stores collaboration session state, active editor locks, and per-participant cursor state.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">version_service_db</span> Version Schema</h4>
+            <p>Stores snapshots, branch pointers, content hashes, restore links, and tags.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">executiondb</span> Execution Schema</h4>
+            <p>Stores execution jobs, actor metadata, runtime results, container references, and quota details.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">comment_service_db</span> Comment Schema</h4>
+            <p>Stores threaded code review comments, line references, reply chains, and resolution state.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span class="badge db">notification_db</span> Notification Schema</h4>
+            <p>Stores per-user notifications, broadcast events, deep links, and read/unread flags.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="nfr">
+        <h3>Non-Functional Requirements</h3>
+        <p class="section-note">The architecture is shaped not only by feature delivery, but by operational constraints around security, modularity, and scalability.</p>
+        <ul class="list">
+          <li><strong>Security:</strong> JWT-based authentication, BCrypt password hashing, role-based access, OAuth2 integration, and protected admin routes.</li>
+          <li><strong>Scalability:</strong> Service decomposition allows horizontal scaling of hot paths like gateway, execution, and collaboration services.</li>
+          <li><strong>Maintainability:</strong> Clear service boundaries reduce coupling and simplify isolated feature evolution.</li>
+          <li><strong>Availability:</strong> Eureka-based discovery and gateway-based routing keep service access consistent inside the cluster.</li>
+          <li><strong>Real-Time Responsiveness:</strong> Collaboration and notifications rely on WebSocket/STOMP channels for near-live feedback.</li>
+          <li><strong>Data Integrity:</strong> Snapshotting, comment threading, and execution result persistence preserve important state transitions.</li>
+          <li><strong>Deployment Portability:</strong> Docker Compose enables repeatable local and cloud deployment with consistent port mapping and env configuration.</li>
+        </ul>
+        <div class="callout">
+          Recommended next improvement areas: HTTPS termination for the collaboration WebSocket path, stronger centralized observability, and production-grade connection pool tuning for the RDS-backed services.
+        </div>
+      </section>
+
+      <div class="footer-note">
+        CodeSync Project Documentation • Generated for the current microservices-based collaboration platform
+      </div>
+    </main>
+  </div>
+</body>
+</html>

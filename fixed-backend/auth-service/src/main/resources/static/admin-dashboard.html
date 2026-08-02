@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSync Admin Dashboard</title>
+    <style>
+        :root {
+            --bg: #f3efe7;
+            --panel: #fffaf2;
+            --ink: #1e2a2f;
+            --accent: #ca5d3d;
+            --accent-soft: #efd3c7;
+            --line: #d8cabc;
+            --good: #217a5a;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Georgia, "Segoe UI", sans-serif; background: linear-gradient(135deg, #f9f0e4, #efe8dd); color: var(--ink); }
+        .shell { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .hero, .card { background: rgba(255,250,242,0.95); border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(30,42,47,0.08); }
+        .hero { margin-bottom: 20px; }
+        .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .metrics { margin: 20px 0; }
+        .metric strong { display: block; font-size: 28px; margin-top: 8px; }
+        input, textarea, button { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
+        textarea { min-height: 110px; resize: vertical; }
+        button { background: var(--accent); color: white; border: none; cursor: pointer; }
+        .split { display: grid; gap: 18px; grid-template-columns: 1.1fr 0.9fr; }
+        .developers { max-height: 420px; overflow: auto; }
+        .developer { padding: 14px 0; border-bottom: 1px solid var(--line); }
+        .developer:last-child { border-bottom: none; }
+        .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .action-row button { width: auto; }
+        .action-row .danger { background: #8e3b2f; }
+        .action-row .neutral { background: #51657b; }
+        .chart { display: flex; align-items: end; gap: 10px; min-height: 180px; padding-top: 10px; }
+        .bar-wrap { flex: 1; text-align: center; }
+        .bar { background: linear-gradient(180deg, #ca5d3d, #7f2f1d); border-radius: 12px 12px 0 0; min-height: 8px; }
+        .subtle { color: #5b666c; font-size: 14px; }
+        .success { color: var(--good); }
+        .topbar { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+        .topbar a, .floating-btn {
+            text-decoration: none;
+            background: linear-gradient(135deg, #334f75, #1f3048);
+            color: white;
+            font-weight: 700;
+            border-radius: 16px;
+            padding: 14px 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            box-shadow: 0 14px 24px rgba(31, 48, 72, 0.24);
+        }
+        .floating-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 10;
+        }
+        @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <div class="topbar">
+        <a href="/notification-center.html">Open Notifications</a>
+        <a href="/app-ui.html">Open UI Home</a>
+    </div>
+    <section class="hero">
+        <h1>Admin control room</h1>
+        <p class="subtle">Monitor developers, send broadcast announcements, promote admins, and inspect contribution analytics.</p>
+        <div class="grid">
+            <div>
+                <label>Gateway or auth base URL</label>
+                <input id="baseUrl" value="http://localhost:8091">
+            </div>
+            <div>
+                <label>Admin bearer token</label>
+                <input id="token" placeholder="Paste Bearer token">
+            </div>
+            <div style="display:flex;align-items:end;">
+                <button onclick="loadDashboard()">Load dashboard</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid metrics" id="metrics"></section>
+
+    <section class="split">
+        <div class="card">
+            <h2>Developer contribution</h2>
+            <div id="signupChart" class="chart"></div>
+            <p class="subtle">Recent signup trend</p>
+            <div id="runChart" class="chart"></div>
+            <p class="subtle">Recent run and payment activity</p>
+        </div>
+
+        <div class="card">
+            <h2>Broadcast notifications</h2>
+            <div class="grid">
+                <div>
+                    <label>Type</label>
+                    <input id="broadcastType" value="ADMIN_BROADCAST">
+                </div>
+                <div>
+                    <label>Deep link</label>
+                    <input id="broadcastLink" placeholder="/admin/announcements">
+                </div>
+            </div>
+            <label>Recipient IDs</label>
+            <input id="recipientIds" placeholder="Leave blank for all active users, or enter 1,2,3">
+            <label>Message</label>
+            <textarea id="broadcastMessage" placeholder="Platform maintenance at 8 PM IST"></textarea>
+            <button onclick="sendBroadcast()">Send broadcast</button>
+            <p id="broadcastStatus" class="subtle"></p>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top:20px;">
+        <h2>Developers</h2>
+        <div id="developers" class="developers"></div>
+    </section>
+</div>
+<a class="floating-btn" href="/notification-center.html">Notification</a>
+
+<script>
+    const byId = (id) => document.getElementById(id);
+
+    async function api(path, options = {}) {
+        const baseUrl = byId("baseUrl").value.replace(/\/$/, "");
+        const token = byId("token").value.trim();
+        const response = await fetch(baseUrl + path, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}` } : {}),
+                ...(options.headers || {})
+            }
+        });
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+        return response.json();
+    }
+
+    function renderMetrics(data) {
+        const metrics = [
+            ["Total users", data.totalUsers],
+            ["Active users", data.activeUsers],
+            ["Admins", data.adminUsers],
+            ["Developers", data.developerUsers],
+            ["Projects", data.totalProjects],
+            ["Active projects", data.activeProjects],
+            ["Runs", data.totalRuns],
+            ["Revenue", data.totalRevenue]
+        ];
+        byId("metrics").innerHTML = metrics.map(([label, value]) => `
+            <div class="card metric"><span class="subtle">${label}</span><strong>${value ?? 0}</strong></div>
+        `).join("");
+    }
+
+    function renderBars(targetId, points) {
+        const max = Math.max(...points.map(point => point.value), 1);
+        byId(targetId).innerHTML = points.map(point => `
+            <div class="bar-wrap">
+                <div class="bar" style="height:${Math.max((point.value / max) * 140, 8)}px"></div>
+                <div class="subtle">${point.label}</div>
+                <strong>${point.value}</strong>
+            </div>
+        `).join("");
+    }
+
+    function renderDevelopers(developers) {
+        byId("developers").innerHTML = developers.map(dev => `
+            <div class="developer">
+                <strong>${dev.user.fullName || dev.user.userName}</strong>
+                <div class="subtle">${dev.user.email} | ${dev.user.role}</div>
+                <div class="subtle">Contribution score: <span class="success">${dev.totalContributionScore}</span></div>
+                <div class="subtle">Projects: ${dev.projectAnalytics.ownedProjects} owned, ${dev.projectAnalytics.memberProjects} member</div>
+                <div class="subtle">Collab: ${dev.collabAnalytics.sessionsOwned} owned, ${dev.collabAnalytics.sessionsJoined} joined</div>
+                <div class="subtle">Runs: ${dev.executionAnalytics.totalRuns}, Paid: ${dev.executionAnalytics.totalSpent}</div>
+                ${renderRoleAction(dev.user)}
+            </div>
+        `).join("");
+    }
+
+    function renderRoleAction(user) {
+        const role = (user.role || "").toUpperCase();
+        const isActive = user.active !== false;
+        const blockLabel = isActive ? "Block User" : "Unblock User";
+        const blockClass = isActive ? "danger" : "neutral";
+        if (role === "DEVELOPER") {
+            return `
+                <div class="action-row">
+                    <button onclick="promoteUser(${user.userId})">Promote To Admin</button>
+                    <button class="neutral" onclick="demoteDeveloperToUser(${user.userId})">Demote To User</button>
+                    <button class="${blockClass}" onclick="toggleBlock(${user.userId})">${blockLabel}</button>
+                </div>
+            `;
+        }
+        if (role === "ADMIN") {
+            return `
+                <div class="action-row">
+                    <button onclick="demoteUser(${user.userId})">Demote To Developer</button>
+                    <button class="${blockClass}" onclick="toggleBlock(${user.userId})">${blockLabel}</button>
+                </div>
+            `;
+        }
+        if (role === "SUPER_ADMIN") {
+            return `<div class="subtle" style="margin-top:10px;">Super Admin</div>`;
+        }
+        return `
+            <div class="action-row">
+                <button class="${blockClass}" onclick="toggleBlock(${user.userId})">${blockLabel}</button>
+            </div>
+        `;
+    }
+
+    async function loadDashboard() {
+        try {
+            const data = await api("/api/admin/dashboard");
+            renderMetrics(data);
+            renderBars("signupChart", data.signupTrend || []);
+            renderBars("runChart", data.runTrend || []);
+            renderDevelopers(data.developers || []);
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function sendBroadcast() {
+        try {
+            const rawIds = byId("recipientIds").value.trim();
+            const recipientIds = rawIds ? rawIds.split(",").map(value => Number(value.trim())).filter(Number.isFinite) : [];
+            const payload = {
+                type: byId("broadcastType").value,
+                message: byId("broadcastMessage").value,
+                deepLinkUrl: byId("broadcastLink").value,
+                recipientIds
+            };
+            await api("/api/notifications/broadcast", { method: "POST", body: JSON.stringify(payload) });
+            byId("broadcastStatus").textContent = "Broadcast sent successfully.";
+        } catch (error) {
+            byId("broadcastStatus").textContent = error.message;
+        }
+    }
+
+    async function promoteUser(userId) {
+        try {
+            await api(`/api/admin/users/${userId}/promote`, { method: "PUT" });
+            await loadDashboard();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function demoteUser(userId) {
+        try {
+            await api(`/api/admin/users/${userId}/demote`, { method: "PUT" });
+            await loadDashboard();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function demoteDeveloperToUser(userId) {
+        try {
+            await api(`/api/admin/users/${userId}/demote-to-user`, { method: "PUT" });
+            await loadDashboard();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    async function toggleBlock(userId) {
+        try {
+            await api(`/api/admin/users/${userId}/block`, { method: "PUT" });
+            await loadDashboard();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+</script>
+</body>
+</html>
